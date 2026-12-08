@@ -1,0 +1,8 @@
+{
+  "device": "Tesla T4",
+  "frozen_backbone_params": 315964546,
+  "trainable_calibration_params": 6,
+  "ms_prosdd_base_plus_active_framehead": 68.49,
+  "ms_5cue_prosody_physics_cpu": 6.61,
+  "ms_win_prosdd_forensic_gpu": 165.18
+}
