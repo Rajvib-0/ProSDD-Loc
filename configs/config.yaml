@@ -1,0 +1,55 @@
+seed: 42
+sample_rate: 16000
+target_samples: 64000       # Exact ProSDD 4.0s centered crop / zero-pad
+n_frames: 200               # Exact ProSDD latent length (20 ms/frame)
+frame_hop: 320              # 16000 * 0.02
+
+# Active-Speech Gating & Physical Prosody
+active_rms_ratio: 0.05      # Active speech threshold relative to utterance peak RMS
+zero_pad_peak_eps: 1.0e-7   # Exact zero-padding detector threshold
+cov_reg: 1.0e-3             # SPD regularization for 6x6 Fisher-Rao covariance
+
+# Locked Localization Parameters (Verified in Diagnostic Exp)
+win_prosdd_frames: 40       # 0.8s sliding window (no zero-padding)
+win_prosdd_stride: 10       # 0.2s stride
+faithfulness_block_frames: 30  # 0.6s matched contiguous block deletion
+splice_frames: 40           # 0.8s active-speech fake splice for ground-truth eval
+
+models:
+  prosdd_asv19:
+    backbone: "facebook/wav2vec2-xls-r-300m"
+    gdrive_id: "1RHY-VELyi4XH-L1egeRcgWjHdkdWV2bO"
+    hf_meta_repo: "SpeechAntiSpoofingBenchmarks/ProSDD-ASV19"
+    filename: "prosdd_asv19.pt"
+  prosdd_asv5:
+    backbone: "facebook/wav2vec2-xls-r-300m"
+    gdrive_id: null         # Auto-resolved at runtime from hf_meta_repo/meta.yaml
+    hf_meta_repo: "SpeechAntiSpoofingBenchmarks/ProSDD-ASV5"
+    filename: "prosdd_asv5.pt"
+
+datasets:
+  emofake:
+    hf_id: "SpeechAntiSpoofingBenchmarks/EmoFake_test"
+    split: "test"
+    approx_size: 17500
+    domain: "Expressive VC"
+  asv5:
+    hf_id: "SpeechAntiSpoofingBenchmarks/ASVspoof5"
+    split: "test"
+    approx_size: 138688
+    domain: "Crowdsourced / Codec"
+  asv19_la:
+    hf_id: "SpeechAntiSpoofingBenchmarks/ASVspoof2019_LA"
+    split: "test"
+    approx_size: 71237
+    domain: "Standard TTS+VC"
+  inthewild:
+    hf_id: "SpeechAntiSpoofingBenchmarks/InTheWild"
+    split: "test"
+    approx_size: 31779
+    domain: "In-the-Wild Expressive"
+  emospoof_tts:
+    hf_id: null             # Pass --local_manifest path/to/emospoof_manifest.csv
+    split: "test"
+    approx_size: 36000
+    domain: "Expressive TTS"

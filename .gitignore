@@ -1,0 +1,19 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.egg-info/
+
+# Raw datasets, checkpoints, and large temporary caches (never push to Git)
+checkpoints/
+data/
+*.pt
+*.pth
+*.ckpt
+*.wav
+*.flac
+*.mp3
+*.tar
+*.tar.gz
+*.zip
+results/ablation_cache/
