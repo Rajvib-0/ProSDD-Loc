@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Detection performance (EER\% $\downarrow$ / AUROC $\uparrow$) across full evaluation benchmarks.}
+\label{tab:main_detection}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model / Dataset} & \textbf{Physics-Only} & \textbf{Base ProSDD} & \textbf{Active-Gated} & \textbf{ProSDD-Loc (Cal.)} \\
+\midrule
+prosdd\_asv19\_\_asv19\_la & 39.82 / 0.6644 & 0.41 / 0.9998 & 0.57 / 0.9996 & 	extbf{0.35} / 	extbf{0.9998} \
+prosdd\_asv19\_\_asv5 & 42.39 / 0.6078 & 16.07 / 0.9093 & 16.00 / 0.9106 & 	extbf{15.48} / 	extbf{0.9099} \
+prosdd\_asv19\_\_emofake & 35.22 / 0.7077 & 3.69 / 0.9933 & 3.09 / 0.9946 & 	extbf{2.23} / 	extbf{0.9979} \
+prosdd\_asv19\_\_inthewild & 40.45 / 0.6282 & 15.19 / 0.9249 & 14.07 / 0.9335 & 	extbf{13.32} / 	extbf{0.9374} \
+prosdd\_asv5\_\_emofake & 35.22 / 0.7077 & 25.18 / 0.8355 & 24.72 / 0.8384 & 	extbf{22.17} / 	extbf{0.8625} \
+\bottomrule
+\end{tabular}}
+\end{table}
