@@ -53,7 +53,7 @@ def build_detection_table_and_shortcut_plot(summary: dict, out_dir: str):
     keys, pad_l, pau_l, act_l = [], [], [], []
     for k, v in summary.items():
         d = v["detection"]
-        label = k.replace("_", "\_")
+        label = k.replace("_", "\\_")
         lines.append(
             f"{label} & {d['physics_only']['eer']:.2f} / {d['physics_only']['auroc']:.4f} "
             f"& {d['base_prosdd']['eer']:.2f} / {d['base_prosdd']['auroc']:.4f} "
@@ -92,7 +92,7 @@ def build_physical_cue_plot_and_table(summary: dict, out_dir: str):
     cues = summary[target_key]["physical_cues"]
 
     names = ["norm_tv", "norm_qv", "dfa_alpha", "fisher_rao", "teo_rough"]
-    pretty = ["Norm-TV\n(F0 Path)", "Norm-QV\n(F0 Jitter)", "DFA $\alpha$\n(Scaling)", "Fisher-Rao\n(Manifold)", "TEO Rough.\n(Excitation)"]
+    pretty = ["Norm-TV\n(F0 Path)", "Norm-QV\n(F0 Jitter)", "DFA $\\alpha$\n(Scaling)", "Fisher-Rao\n(Manifold)", "TEO Rough.\n(Excitation)"]
     ds = [cues[n]["cohens_d"] for n in names]
     ps = [cues[n]["p_value"] for n in names]
 
@@ -182,7 +182,7 @@ def build_splice_and_faithfulness_plots(merged_dir: str, out_dir: str):
         ax.axhline(0, color=CHARCOAL, lw=1.0)
         ax.set_xticks(x)
         ax.set_xticklabels([lbl for _, lbl in methods])
-        ax.set_ylabel("Spoof Logit Drop ($\Delta S$, higher = more faithful)")
+        ax.set_ylabel("Spoof Logit Drop ($\\Delta S$, higher = more faithful)")
         ax.set_title(f"Matched Contiguous-Block Deletion Faithfulness (n={len(df)} fakes)")
         ax.legend(frameon=False)
         save_fig(fig, out_dir, "fig5_contiguous_faithfulness")
