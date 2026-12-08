@@ -1,6 +1,6 @@
 """
 Formula-to-Visual Diagnostic Panel (speech_fig9_formula_diagnostics):
-  (A) Norm-TV / Norm-QV: Zoomed F0 contour + |dF0| velocity (Real vs. Fake)
+  (A) Norm-TV / Norm-QV: Zoomed F0 contour (Real vs. Fake)
   (B) DFA alpha: Log-log fluctuation scaling plot with fitted slopes
   (C) Fisher-Rao Manifold: 2D Covariance Ellipses (dF0 vs. dLogRMS)
   (D) Active-Speech Gating: FrameHead logits on Zero-Pad vs. Active Speech
@@ -11,17 +11,17 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+import parselmouth
 import yaml
 from matplotlib.patches import Ellipse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from core.data_loader import iter_dataset_shard
-from core.prosody_physics import center_pad_crop, extract_frame_physics
+from core.prosody_physics import center_pad_crop
 
 SAGE = "#4A6B5D"
 TERRA = "#C85A32"
 SLATE = "#3D5A80"
-CHARCOAL = "#2B2D42"
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans",
@@ -32,6 +32,37 @@ plt.rcParams.update({
     "grid.alpha": 0.25,
     "grid.linestyle": "--",
 })
+
+
+def extract_local_physics(wav: np.ndarray, sr: int = 16000, n_frames: int = 200) -> dict:
+    """Self-contained 200-frame extraction of F0 (semitones), dF0, log-RMS, dLogRMS, and active mask."""
+    hop = len(wav) // n_frames
+    frames = wav[: n_frames * hop].reshape(n_frames, hop)
+    rms = np.sqrt(np.mean(frames ** 2, axis=1) + 1e-12)
+    active_mask = rms > max(1e-4, 0.08 * np.max(rms))
+
+    log_rms = np.log(rms + 1e-8)
+    if active_mask.sum() > 2:
+        log_rms = (log_rms - log_rms[active_mask].mean()) / (log_rms[active_mask].std() + 1e-6)
+    drms = np.diff(log_rms, prepend=log_rms[0])
+
+    snd = parselmouth.Sound(wav.astype(np.float64), sampling_frequency=sr)
+    pitch = snd.to_pitch(time_step=0.02, pitch_floor=65.0, pitch_ceiling=600.0)
+    t_grid = (np.arange(n_frames) + 0.5) * 0.02
+    f0_hz = np.array([pitch.get_value_at_time(float(t)) for t in t_grid], dtype=np.float64)
+    f0_hz = np.nan_to_num(f0_hz, nan=0.0)
+    voiced = f0_hz > 0
+
+    f0_st = np.zeros(n_frames, dtype=np.float64)
+    if voiced.sum() > 2:
+        med = np.median(f0_hz[voiced])
+        f0_st[voiced] = 12.0 * np.log2(f0_hz[voiced] / (med + 1e-8))
+        f0_st[voiced] = (f0_st[voiced] - f0_st[voiced].mean()) / (f0_st[voiced].std() + 1e-6)
+    df0 = np.diff(f0_st, prepend=f0_st[0])
+    df0[~voiced] = 0.0
+
+    feats = np.column_stack([f0_st, df0, log_rms, drms])
+    return {"feats": feats, "active_mask": active_mask, "voiced": voiced}
 
 
 def dfa_curve(x: np.ndarray):
@@ -70,18 +101,16 @@ def draw_cov_ellipse(ax, pts, color, label, n_std=1.8):
     ell = Ellipse(xy=mean, width=w, height=h, angle=theta, edgecolor=color, facecolor=color, alpha=0.18, lw=2.2)
     ax.add_patch(ell)
     ax.plot(mean[0], mean[1], "o", color=color, ms=6, label=label)
-    return mean
 
 
 def main():
     with open("configs/config.yaml", "r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
 
-    # Pull 60 real + 60 fake EmoFake clips for clean population DFA & Fisher-Rao ellipses
     r_feats, f_feats = [], []
     for item in iter_dataset_shard("emofake", cfg):
         y4 = center_pad_crop(item["wav"], 64000)
-        phys = extract_frame_physics(y4, sr=16000)
+        phys = extract_local_physics(y4, sr=16000)
         if item["label"] == 0 and len(r_feats) < 60:
             r_feats.append(phys)
         elif item["label"] == 1 and len(f_feats) < 60:
@@ -95,19 +124,16 @@ def main():
     ax = axes[0, 0]
     def get_voiced_f0(p):
         f0 = p["feats"][:, 0]
-        v = np.abs(f0) > 1e-6
-        idx = np.where(v)[0]
+        idx = np.where(p["voiced"])[0]
         return f0[idx[0] : idx[-1] + 1] if len(idx) > 10 else f0
 
     f0_r = get_voiced_f0(r_feats[0])[:60]
     f0_f = get_voiced_f0(f_feats[0])[:60]
-    t_r = np.arange(len(f0_r)) * 0.02
-    t_f = np.arange(len(f0_f)) * 0.02
     tv_r = np.mean(np.abs(np.diff(f0_r)))
     tv_f = np.mean(np.abs(np.diff(f0_f)))
 
-    ax.plot(t_r, f0_r, color=SAGE, lw=2.0, label=f"Bonafide $F_0$ (Norm-TV = {tv_r:.2f})")
-    ax.plot(t_f, f0_f, color=TERRA, lw=2.0, ls="--", label=f"EmoFake $F_0$ (Norm-TV = {tv_f:.2f})")
+    ax.plot(np.arange(len(f0_r)) * 0.02, f0_r, color=SAGE, lw=2.0, label=f"Bonafide $F_0$ (Norm-TV = {tv_r:.2f})")
+    ax.plot(np.arange(len(f0_f)) * 0.02, f0_f, color=TERRA, lw=2.0, ls="--", label=f"EmoFake $F_0$ (Norm-TV = {tv_f:.2f})")
     ax.set_xlabel("Active Speech Time (s)")
     ax.set_ylabel("Normalized Pitch $F_0$ (semitones)")
     ax.set_title("(A) Pitch Micro-Dynamics: Norm-TV Over-Smoothing", fontweight="bold")
@@ -131,9 +157,8 @@ def main():
 
     # --- PANEL C: Fisher-Rao 2D Prosody-Energy Manifold ---
     ax = axes[1, 0]
-    r_pts = np.vstack([p["feats"][p["active_mask"], :][:, [1, 3]] for p in r_feats])  # [df0, drms]
-    f_pts = np.vstack([p["feats"][p["active_mask"], :][:, [1, 3]] for p in f_feats])
-    # Subsample scatter for clean visual
+    r_pts = np.vstack([p["feats"][p["voiced"] & p["active_mask"], :][:, [1, 3]] for p in r_feats])
+    f_pts = np.vstack([p["feats"][p["voiced"] & p["active_mask"], :][:, [1, 3]] for p in f_feats])
     rng = np.random.default_rng(42)
     r_sub = r_pts[rng.choice(len(r_pts), min(400, len(r_pts)), replace=False)]
     f_sub = f_pts[rng.choice(len(f_pts), min(400, len(f_pts)), replace=False)]
