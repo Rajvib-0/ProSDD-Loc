@@ -1,0 +1,94 @@
+{
+  "metadata": {
+    "ASV19 LA": {
+      "n_total": 70937,
+      "n_clean": 70145,
+      "drop_pct": 1.1164836404133245,
+      "n_speakers": 1
+    },
+    "EmoFake (ASV19)": {
+      "n_total": 17200,
+      "n_clean": 17120,
+      "drop_pct": 0.46511627906976744,
+      "n_speakers": 1
+    },
+    "EmoFake (ASV5)": {
+      "n_total": 17200,
+      "n_clean": 17120,
+      "drop_pct": 0.46511627906976744,
+      "n_speakers": 1
+    },
+    "In-the-Wild": {
+      "n_total": 31479,
+      "n_clean": 30231,
+      "drop_pct": 3.9645477937672733,
+      "n_speakers": 1
+    },
+    "ASVspoof 5": {
+      "n_total": 19700,
+      "n_clean": 19683,
+      "drop_pct": 0.08629441624365482,
+      "n_speakers": 1
+    }
+  },
+  "exp09_speaker_disjoint": {},
+  "exp10_strict_lodo": {
+    "ASV19 LA": {
+      "eer_base": 0.375980340224499,
+      "eer_lodo_nofr": 0.6669003023656213
+    },
+    "EmoFake (ASV19)": {
+      "eer_base": 3.610145556939342,
+      "eer_lodo_nofr": 2.481666675115851
+    },
+    "EmoFake (ASV5)": {
+      "eer_base": 25.14722706172806,
+      "eer_lodo_nofr": 25.507838309622098
+    },
+    "In-the-Wild": {
+      "eer_base": 14.429661500642709,
+      "eer_lodo_nofr": 13.75743463217367
+    },
+    "ASVspoof 5": {
+      "eer_base": 16.07068282655684,
+      "eer_lodo_nofr": 15.92528456904551
+    }
+  },
+  "exp11_direction_audit": {
+    "ASV19 LA": {
+      "dir_ok": true,
+      "prev_fn": 0.8977272727272727,
+      "auprc": 0.964532497289772,
+      "auprc_lift": 0.06680522456249927,
+      "auroc": 0.7744960150023441
+    },
+    "EmoFake (ASV19)": {
+      "dir_ok": true,
+      "prev_fn": 0.8155339805825242,
+      "auprc": 0.9482371337935082,
+      "auprc_lift": 0.13270315321098392,
+      "auroc": 0.8657407407407408
+    },
+    "EmoFake (ASV5)": {
+      "dir_ok": true,
+      "prev_fn": 0.8145479897745759,
+      "auprc": 0.8437706494345448,
+      "auprc_lift": 0.029222659659968953,
+      "auroc": 0.5325442708054016
+    },
+    "In-the-Wild": {
+      "dir_ok": true,
+      "prev_fn": 0.38225177711534053,
+      "auprc": 0.2948126890823215,
+      "auprc_lift": -0.08743908803301903,
+      "auroc": 0.36714260711332114
+    },
+    "ASVspoof 5": {
+      "dir_ok": true,
+      "prev_fn": 0.797280202403542,
+      "auprc": 0.8605484092679472,
+      "auprc_lift": 0.06326820686440515,
+      "auroc": 0.6158459269747227
+    }
+  }
+}
