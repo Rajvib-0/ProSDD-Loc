@@ -1,0 +1,81 @@
+Pair,Comparison,dEER,CI lo,CI hi,p,verdict,dAUROC
+ASVspoof 2019 LA [ASV19-trained],nonpad_vs_base,-0.021,-0.002,0.1,0.11,n.s.,-0.0
+ASVspoof 2019 LA [ASV19-trained],active_vs_base,0.171,0.049,0.515,0.0,worse,-0.0002
+ASVspoof 2019 LA [ASV19-trained],fusion_vs_active,-0.201,-0.336,0.021,0.13,n.s.,0.0001
+ASVspoof 2019 LA [ASV19-trained],fusion_nofr_vs_active,-0.188,-0.343,0.02,0.09,n.s.,0.0001
+ASVspoof 2019 LA [ASV19-trained],phys_only_vs_active,39.776,38.185,42.149,0.0,worse,-0.3425
+ASVspoof 2019 LA [ASV19-trained],lodo_vs_active,0.504,0.294,0.645,0.0,worse,-0.0015
+ASVspoof 2019 LA [ASV19-trained],fusion_gen5_vs_active,-0.114,-0.321,0.005,0.06,n.s.,0.0002
+ASVspoof 2019 LA [ASV19-trained],fusion_mfcc26_vs_active,-0.101,-0.367,0.006,0.06,n.s.,0.0002
+ASVspoof 2019 LA [ASV19-trained],fusion_vs_fusion_gen5,-0.087,-0.122,0.118,0.99,n.s.,-0.0
+ASVspoof 2019 LA [ASV19-trained],fusion_vs_fusion_mfcc26,-0.1,-0.126,0.127,0.8,n.s.,-0.0
+ASVspoof 5 [ASV19-trained],nonpad_vs_base,0.073,-0.01,0.169,0.32,n.s.,-0.0003
+ASVspoof 5 [ASV19-trained],active_vs_base,-0.005,-0.358,0.22,0.55,n.s.,0.0013
+ASVspoof 5 [ASV19-trained],fusion_vs_active,-0.559,-1.145,-0.043,0.03,better,-0.0008
+ASVspoof 5 [ASV19-trained],fusion_nofr_vs_active,-0.419,-0.994,-0.123,0.02,better,-0.0027
+ASVspoof 5 [ASV19-trained],phys_only_vs_active,25.901,23.5,28.975,0.0,worse,-0.3016
+ASVspoof 5 [ASV19-trained],lodo_vs_active,0.24,-0.58,0.844,0.74,n.s.,-0.0072
+ASVspoof 5 [ASV19-trained],fusion_gen5_vs_active,-0.012,-0.157,0.187,1.0,n.s.,-0.0005
+ASVspoof 5 [ASV19-trained],fusion_mfcc26_vs_active,-0.008,-0.145,0.368,0.49,n.s.,-0.0022
+ASVspoof 5 [ASV19-trained],fusion_vs_fusion_gen5,-0.548,-1.126,-0.076,0.02,better,-0.0003
+ASVspoof 5 [ASV19-trained],fusion_vs_fusion_mfcc26,-0.551,-1.251,-0.221,0.01,better,0.0014
+EmoFake [ASV19-trained],nonpad_vs_base,-0.338,-0.507,-0.224,0.0,better,0.0009
+EmoFake [ASV19-trained],active_vs_base,-0.513,-0.724,-0.321,0.0,better,0.0013
+EmoFake [ASV19-trained],fusion_vs_active,-0.967,-1.164,-0.692,0.0,better,0.0033
+EmoFake [ASV19-trained],fusion_nofr_vs_active,-0.99,-1.186,-0.78,0.0,better,0.0032
+EmoFake [ASV19-trained],phys_only_vs_active,31.906,30.565,33.158,0.0,worse,-0.2846
+EmoFake [ASV19-trained],lodo_vs_active,-0.867,-1.074,-0.643,0.0,better,0.0029
+EmoFake [ASV19-trained],fusion_gen5_vs_active,-0.96,-1.28,-0.79,0.0,better,0.0032
+EmoFake [ASV19-trained],fusion_mfcc26_vs_active,-2.246,-2.581,-2.042,0.0,better,0.0049
+EmoFake [ASV19-trained],fusion_vs_fusion_gen5,-0.007,-0.176,0.345,0.68,n.s.,0.0001
+EmoFake [ASV19-trained],fusion_vs_fusion_mfcc26,1.279,1.043,1.584,0.0,worse,-0.0015
+In-the-Wild [ASV19-trained],nonpad_vs_base,-0.686,-1.098,-0.246,0.0,better,0.0059
+In-the-Wild [ASV19-trained],active_vs_base,-0.993,-1.412,-0.555,0.0,better,0.0072
+In-the-Wild [ASV19-trained],fusion_vs_active,0.053,-0.577,0.706,0.99,n.s.,-0.0075
+In-the-Wild [ASV19-trained],fusion_nofr_vs_active,0.618,0.223,1.196,0.0,worse,-0.0104
+In-the-Wild [ASV19-trained],phys_only_vs_active,31.56,24.776,38.951,0.0,worse,-0.384
+In-the-Wild [ASV19-trained],lodo_vs_active,0.594,-1.247,2.054,0.37,n.s.,-0.01
+In-the-Wild [ASV19-trained],fusion_gen5_vs_active,0.036,-1.858,2.5,0.87,n.s.,-0.0027
+In-the-Wild [ASV19-trained],fusion_mfcc26_vs_active,-1.57,-6.226,1.625,0.34,n.s.,0.0176
+In-the-Wild [ASV19-trained],fusion_vs_fusion_gen5,0.017,-2.341,1.712,0.9,n.s.,-0.0048
+In-the-Wild [ASV19-trained],fusion_vs_fusion_mfcc26,1.623,-1.707,6.706,0.34,n.s.,-0.0251
+ASVspoof 2019 LA [ASV5-trained],nonpad_vs_base,0.704,0.334,1.297,0.0,worse,-0.0055
+ASVspoof 2019 LA [ASV5-trained],active_vs_base,-0.446,-1.411,-0.15,0.03,better,0.0056
+ASVspoof 2019 LA [ASV5-trained],fusion_vs_active,-0.648,-0.788,0.599,0.63,n.s.,0.005
+ASVspoof 2019 LA [ASV5-trained],fusion_nofr_vs_active,-0.693,-0.831,0.433,0.57,n.s.,0.0041
+ASVspoof 2019 LA [ASV5-trained],phys_only_vs_active,22.053,20.514,25.614,0.0,worse,-0.2338
+ASVspoof 2019 LA [ASV5-trained],lodo_vs_active,0.857,0.046,2.043,0.04,worse,-0.0089
+ASVspoof 2019 LA [ASV5-trained],fusion_gen5_vs_active,-0.714,-1.22,-0.289,0.0,better,0.005
+ASVspoof 2019 LA [ASV5-trained],fusion_mfcc26_vs_active,-0.987,-1.895,-0.333,0.0,better,0.0132
+ASVspoof 2019 LA [ASV5-trained],fusion_vs_fusion_gen5,0.066,0.016,1.621,0.05,worse,0.0
+ASVspoof 2019 LA [ASV5-trained],fusion_vs_fusion_mfcc26,0.339,0.07,2.035,0.02,worse,-0.0082
+ASVspoof 5 [ASV5-trained],nonpad_vs_base,-0.021,-0.02,0.071,1.0,n.s.,-0.0
+ASVspoof 5 [ASV5-trained],active_vs_base,0.046,-0.152,0.501,0.34,n.s.,-0.0003
+ASVspoof 5 [ASV5-trained],fusion_vs_active,-0.043,-0.3,0.515,0.88,n.s.,0.0004
+ASVspoof 5 [ASV5-trained],fusion_nofr_vs_active,-0.042,-0.293,0.438,0.95,n.s.,0.0004
+ASVspoof 5 [ASV5-trained],phys_only_vs_active,34.751,31.932,36.918,0.0,worse,-0.3721
+ASVspoof 5 [ASV5-trained],lodo_vs_active,0.573,0.031,1.008,0.03,worse,-0.0026
+ASVspoof 5 [ASV5-trained],fusion_gen5_vs_active,-0.007,-0.219,0.133,0.47,n.s.,0.0
+ASVspoof 5 [ASV5-trained],fusion_mfcc26_vs_active,-0.189,-0.485,0.134,0.11,n.s.,0.0007
+ASVspoof 5 [ASV5-trained],fusion_vs_fusion_gen5,-0.036,-0.162,0.475,0.53,n.s.,0.0004
+ASVspoof 5 [ASV5-trained],fusion_vs_fusion_mfcc26,0.146,0.038,0.535,0.03,worse,-0.0003
+EmoFake [ASV5-trained],nonpad_vs_base,-0.919,-1.226,-0.665,0.0,better,0.0081
+EmoFake [ASV5-trained],active_vs_base,-0.462,-0.856,-0.103,0.01,better,0.0028
+EmoFake [ASV5-trained],fusion_vs_active,-2.766,-3.512,-2.093,0.0,better,0.0258
+EmoFake [ASV5-trained],fusion_nofr_vs_active,-1.484,-2.081,-0.817,0.0,better,0.0158
+EmoFake [ASV5-trained],phys_only_vs_active,10.317,8.592,11.719,0.0,worse,-0.1286
+EmoFake [ASV5-trained],lodo_vs_active,1.128,0.521,1.838,0.0,worse,-0.0124
+EmoFake [ASV5-trained],fusion_gen5_vs_active,-11.22,-12.312,-10.139,0.0,better,0.1051
+EmoFake [ASV5-trained],fusion_mfcc26_vs_active,-21.035,-22.322,-19.98,0.0,better,0.1558
+EmoFake [ASV5-trained],fusion_vs_fusion_gen5,8.453,7.401,9.712,0.0,worse,-0.0793
+EmoFake [ASV5-trained],fusion_vs_fusion_mfcc26,18.268,17.233,19.459,0.0,worse,-0.13
+In-the-Wild [ASV5-trained],nonpad_vs_base,0.532,0.301,0.837,0.0,worse,-0.003
+In-the-Wild [ASV5-trained],active_vs_base,0.206,-0.113,0.476,0.32,n.s.,-0.0012
+In-the-Wild [ASV5-trained],fusion_vs_active,-0.44,-1.253,0.494,0.36,n.s.,0.0006
+In-the-Wild [ASV5-trained],fusion_nofr_vs_active,-0.351,-1.134,0.576,0.48,n.s.,0.0009
+In-the-Wild [ASV5-trained],phys_only_vs_active,39.104,33.088,45.195,0.0,worse,-0.431
+In-the-Wild [ASV5-trained],lodo_vs_active,1.063,0.493,1.464,0.0,worse,-0.0051
+In-the-Wild [ASV5-trained],fusion_gen5_vs_active,-1.156,-2.521,0.298,0.16,n.s.,0.0027
+In-the-Wild [ASV5-trained],fusion_mfcc26_vs_active,1.865,-1.171,4.456,0.33,n.s.,-0.0169
+In-the-Wild [ASV5-trained],fusion_vs_fusion_gen5,0.715,-0.412,1.757,0.27,n.s.,-0.0021
+In-the-Wild [ASV5-trained],fusion_vs_fusion_mfcc26,-2.305,-5.141,0.773,0.2,n.s.,0.0175
