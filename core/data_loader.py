@@ -1,3 +1,4 @@
+import json
 import io
 from typing import Dict, Iterator, Optional
 
@@ -46,12 +47,26 @@ def _decode_audio_item(audio_field, target_sr: int = 16000) -> Optional[np.ndarr
     return y.astype(np.float32)
 
 
+def _parse_notes(item: dict) -> dict:
+    raw = item.get("notes")
+    if isinstance(raw, dict):
+        return raw
+    if isinstance(raw, str):
+        try:
+            return json.loads(raw)
+        except Exception:
+            return {}
+    return {}
+
+
 def _extract_meta(item: dict, idx: int) -> Dict[str, str]:
-    utt_id = str(item.get("utt_id") or item.get("id") or item.get("file") or item.get("filename") or f"idx_{idx:07d}")
-    emotion = str(item.get("emotion") or item.get("emo") or "unknown")
-    attack = str(item.get("attack") or item.get("system_id") or item.get("system") or item.get("method") or "unknown")
-    speaker = str(item.get("speaker_id") or item.get("speaker") or "unknown")
-    return {"utt_id": utt_id, "emotion": emotion, "attack": attack, "speaker": speaker}
+    n = _parse_notes(item)
+    return {
+        "utt_id":  str(n.get("utterance_id") or item.get("path") or f"idx_{idx:07d}"),
+        "speaker": str(n.get("speaker_id") or n.get("speaker") or "unknown"),
+        "emotion": str(n.get("emotion") or "unknown"),
+        "attack":  str(n.get("attack_id") or n.get("method") or "unknown"),
+    }
 
 
 def iter_dataset_shard(
