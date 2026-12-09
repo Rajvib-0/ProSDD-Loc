@@ -201,8 +201,11 @@ def main():
         boot_c = np.asarray(boot_c)
         coef_info = {}
         for j, c in enumerate(PHYS_COLS):
+            # FIX: the point estimate and the CI must come from the SAME estimator. The full-data weighted fit
+            # (regularised at a different effective strength) previously fell outside its own bootstrap CI.
             coef_info[c] = {
-                "coef": float(base_coef[j]),
+                "coef": float(np.median(boot_c[:, j])),            # bootstrap median (matches the CI below)
+                "coef_full_fit": float(base_coef[j]),               # kept for reference only
                 "ci95": [float(np.percentile(boot_c[:, j], 2.5)), float(np.percentile(boot_c[:, j], 97.5))],
             }
         summary["step3_coef_stability"][test_name] = coef_info

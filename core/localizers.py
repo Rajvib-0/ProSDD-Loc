@@ -84,8 +84,8 @@ def localize_win_prosdd(
     """
     LOCKED PRIMARY LOCALIZER (WinProSDD):
     Runs ProSDD's frozen 24-layer Transformer on overlapping 0.8s (40-frame) CNN latent windows
-    with zero padding, then overlap-averages frame spoof logits into a 200-frame curve.
-    Verified: 0.9490 Active Frame-AUROC, 100.0% Peak Hit Rate, +0.5972 Faithfulness Gap.
+    (NO zero padding), then overlap-averages frame spoof logits into a 200-frame curve.
+    NOTE: performance numbers are reported only from the saved result files (results/merged), never from this docstring.
     """
     T = x_cnn_single.size(1)
     starts = list(range(0, T - win_frames + 1, stride))

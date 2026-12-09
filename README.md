@@ -1,4 +1,10 @@
-# ProSDD-Loc: Active-Speech Gating, Physical Prosody Attribution, and Temporal Localization for Frozen ProSDD
+# ProSDD-Loc: Complementary Physical Prosody Evidence and Localization on top of a Frozen ProSDD Detector
+
+> **v2 note.** The research question is now: *can interpretable physical prosody descriptors provide complementary forensic
+> evidence to a frozen neural speech-deepfake detector, particularly when its predictions are unreliable?*
+> Start with `RUNBOOK.md` (what to run), `PRESENTATION_STORY.md` (how to present it) and `colab_runner_v2.ipynb`.
+> Claims below that mention "improves AUROC" or "validated" were written before grouped-CV / zero-shot / control experiments;
+> trust `results/merged/results_digest.md` instead.
 
 **ProSDD-Loc** extends frozen **ProSDD** (`wav2vec2-xls-r-300m`, Mahapatra et al., 2026) from a black-box utterance-level detector into an interpretable, localized speech deepfake forensics framework—answering **"Is it fake?"**, **"What part?"**, and **"Why?"** with **zero backbone retraining**.
 

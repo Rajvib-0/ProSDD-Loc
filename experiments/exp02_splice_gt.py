@@ -35,6 +35,11 @@ def main():
     p.add_argument("--gru_ref_clips", type=int, default=150)
     p.add_argument("--ckpt_path", type=str, default=None)
     p.add_argument("--local_manifest", type=str, default=None)
+    p.add_argument("--splice_source", choices=["fake", "real"], default="fake",
+                   help="'real' = CONTROL: insert a segment from ANOTHER REAL utterance. If localizers still score high, "
+                        "they are detecting boundaries / speaker change, not fakeness.")
+    p.add_argument("--splice_frames", type=int, default=None, help="override config splice length (20 ms frames)")
+    p.add_argument("--win_frames", type=int, default=None, help="override WinProSDD window length (frames)")
     p.add_argument("--out_dir", default="results/merged")
     p.add_argument("--git_push", action="store_true")
     p.add_argument("--git_branch", default="runs")
@@ -42,6 +47,11 @@ def main():
 
     with open("configs/config.yaml", "r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
+
+    splice_frames = args.splice_frames or cfg["splice_frames"]
+    win_frames = args.win_frames or cfg["win_prosdd_frames"]
+    tag = "" if (args.splice_source == "fake" and args.splice_frames is None and args.win_frames is None) \
+        else f"__src-{args.splice_source}_sf{splice_frames}_wf{win_frames}"
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     ckpt = resolve_checkpoint(args.model, cfg, ckpt_path=args.ckpt_path)
@@ -77,9 +87,11 @@ def main():
     pbar = tqdm(total=args.num_splices, desc="Evaluating splices")
     idx = 0
     while len(rows) < args.num_splices and idx < min(len(eval_reals), len(fake_wavs)):
-        sp = create_active_splice(
-            eval_reals[idx], fake_wavs[idx], splice_frames=cfg["splice_frames"], rng=rng
-        )
+        if args.splice_source == "real":
+            src = eval_reals[(idx + len(eval_reals) // 2 + 1) % len(eval_reals)]   # a different real clip
+        else:
+            src = fake_wavs[idx]
+        sp = create_active_splice(eval_reals[idx], src, splice_frames=splice_frames, rng=rng)
         idx += 1
         if sp is None:
             continue
@@ -92,7 +104,7 @@ def main():
         c_gru = localize_gru(gru, ph["feat"], act, f_mu, f_sd, device)
         suite = localize_prosdd_suite(
             model, spliced, act, device=device,
-            win_frames=cfg["win_prosdd_frames"], stride=cfg["win_prosdd_stride"], compute_grad=True
+            win_frames=win_frames, stride=cfg["win_prosdd_stride"], compute_grad=True
         )
 
         row = {"splice_id": len(rows), "start_frame": s_r, "end_frame": e_r}
@@ -131,11 +143,11 @@ def main():
     pbar.close()
 
     os.makedirs(args.out_dir, exist_ok=True)
-    out_fp = os.path.join(args.out_dir, f"exp02_splice_gt__{args.model}__{args.dataset}.parquet")
+    out_fp = os.path.join(args.out_dir, f"exp02_splice_gt__{args.model}__{args.dataset}{tag}.parquet")
     df = pd.DataFrame(rows)
     df.to_parquet(out_fp, index=False)
 
-    ex_fp = os.path.join(args.out_dir, f"exp02_splice_examples__{args.model}__{args.dataset}.npz")
+    ex_fp = os.path.join(args.out_dir, f"exp02_splice_examples__{args.model}__{args.dataset}{tag}.npz")
     if saved_examples:
         np.savez_compressed(
             ex_fp,
@@ -147,7 +159,8 @@ def main():
             real_gru=np.stack([e["real_gru"] for e in saved_examples]),
         )
 
-    print(f"\n=== EXP 2 SUMMARY (n={len(df)} splices on {args.dataset}) ===")
+    print(f"\n=== EXP 2 SUMMARY (n={len(df)} splices on {args.dataset} | source={args.splice_source} | "
+          f"splice={splice_frames}f | window={win_frames}f) ===")
     for name in ["real_gru", "cnn_grad", "frame_head", "win_prosdd"]:
         print(
             f"  {name:<12s} | Frame-AUROC: {df[f'{name}_auroc'].mean():.4f} +/- {df[f'{name}_auroc'].std():.4f} "

@@ -5,7 +5,9 @@ Steps 5 & 6 — Attack-Family Generalization & Emotion Robustness (CPU):
 """
 import json
 import os
+import sys
 import warnings
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -13,6 +15,9 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score, roc_curve
 from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import StandardScaler
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from core.fusion import derive_groups  # noqa: E402
 
 warnings.filterwarnings("ignore")
 
@@ -23,6 +28,9 @@ BENCHMARKS = [
     ("prosdd_asv5__emofake.parquet", "EmoFake (ASV5)"),
     ("prosdd_asv19__inthewild.parquet", "In-the-Wild"),
     ("prosdd_asv19__asv5.parquet", "ASVspoof 5"),
+    ("prosdd_asv5__asv19_la.parquet", "ASV19 LA (ASV5 model)"),
+    ("prosdd_asv5__inthewild.parquet", "In-the-Wild (ASV5 model)"),
+    ("prosdd_asv5__asv5.parquet", "ASVspoof 5 (ASV5 model, in-domain)"),
 ]
 
 
@@ -37,7 +45,10 @@ def load_clean(fp: str) -> pd.DataFrame:
     df = pd.read_parquet(fp)
     if "is_ref_clip" in df.columns:
         df = df[~df["is_ref_clip"]].copy()
-    return df.dropna(subset=["spoof_base", "spoof_active"] + PHYS_COLS).reset_index(drop=True)
+    df = df.dropna(subset=["spoof_base", "spoof_active"] + PHYS_COLS).reset_index(drop=True)
+    df["group"], kind = derive_groups(df)
+    df.attrs["group_kind"] = kind
+    return df
 
 
 def run_loao(df: pd.DataFrame, name: str):
@@ -49,21 +60,31 @@ def run_loao(df: pd.DataFrame, name: str):
         print(f"  [LOAO] {name}: skipped (unique fake attacks = {attacks})")
         return None
 
+    # GROUP-AWARE LOAO (fix): the test set is  held-out ATTACK  x  held-out GROUPS (speakers, or sentences for EmoFake).
+    # 30% of the groups are reserved for testing; training uses the OTHER attacks on the OTHER groups only. EmoFake
+    # attacks S3-S7 convert the same source sentences, so holding out the attack alone leaks content through the
+    # other attacks; holding out groups as well makes the test "unseen attack AND unseen speaker/sentence".
+    kind = df.attrs.get("group_kind", "none")
     rng = np.random.default_rng(42)
-    real_idx = rng.permutation(len(real_df))
-    n_te_real = max(50, len(real_df) // 5)
-    real_te = real_df.iloc[real_idx[:n_te_real]]
-    real_tr = real_df.iloc[real_idx[n_te_real:]]
+    all_groups = df["group"].unique()
+    all_groups = all_groups[rng.permutation(len(all_groups))]
+    te_groups = set(all_groups[: max(1, int(0.3 * len(all_groups)))])
+    in_te = df["group"].isin(te_groups)
+    real_te = real_df[in_te.loc[real_df.index]]
+    real_tr = real_df[~in_te.loc[real_df.index]]
+    print(f"  [LOAO] {name}: group kind = {kind} | test groups = {len(te_groups)}/{len(all_groups)} | held-out real clips = {len(real_te)}")
 
     rows = []
     for atk in sorted(attacks, key=str):
-        atk_te = fake_df[fake_df["attack"] == atk]
+        fk = fake_df["attack"] == atk
+        atk_te = fake_df[fk & in_te.loc[fake_df.index]]
         if len(atk_te) < 30:
             continue
-        atk_tr = fake_df[fake_df["attack"] != atk]
-
+        atk_tr = fake_df[(~fk) & (~in_te.loc[fake_df.index])]
         tr_df = pd.concat([real_tr, atk_tr], ignore_index=True)
         te_df = pd.concat([real_te, atk_te], ignore_index=True)
+        if tr_df["label"].nunique() < 2 or te_df["label"].nunique() < 2:
+            continue
 
         X_tr = np.column_stack([tr_df["spoof_active"].values, tr_df[PHYS_COLS].values])
         y_tr = tr_df["label"].values.astype(int)
@@ -77,7 +98,8 @@ def run_loao(df: pd.DataFrame, name: str):
         eer_m1, _ = compute_eer_and_thr(y_te, te_df["spoof_base"].values)
         eer_m2, _ = compute_eer_and_thr(y_te, te_df["spoof_active"].values)
         eer_m4, _ = compute_eer_and_thr(y_te, p_m4)
-        rows.append({"attack": str(atk), "n_fake": int(len(atk_te)), "eer_m1": eer_m1, "eer_m2": eer_m2, "eer_m4": eer_m4})
+        rows.append({"attack": str(atk), "n_fake": int(len(atk_te)), "eer_m1": eer_m1, "eer_m2": eer_m2, "eer_m4": eer_m4,
+                     "n_train": int(len(tr_df)), "group_kind": kind})
 
     if not rows:
         return None
@@ -102,12 +124,17 @@ def run_emotion_audit(df: pd.DataFrame, name: str):
         return None
 
     y = df["label"].values.astype(int)
-    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    kind = df.attrs.get("group_kind", "none")
+    if kind != "none":
+        from sklearn.model_selection import StratifiedGroupKFold
+        splitter = list(StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42).split(df[["spoof_base"]].values, y, df["group"].values))
+    else:
+        splitter = list(StratifiedKFold(n_splits=5, shuffle=True, random_state=42).split(df[["spoof_base"]].values, y))
     preds = {"M1": np.zeros(len(y), dtype=int), "M2": np.zeros(len(y), dtype=int), "M4": np.zeros(len(y), dtype=int)}
 
     for key, cols in [("M1", ["spoof_base"]), ("M2", ["spoof_active"]), ("M4", ["spoof_active"] + PHYS_COLS)]:
         X = df[cols].values
-        for tr, va in skf.split(X, y):
+        for tr, va in splitter:
             sc = StandardScaler().fit(X[tr])
             clf = LogisticRegression(C=1.0, max_iter=1000).fit(sc.transform(X[tr]), y[tr])
             _, thr = compute_eer_and_thr(y[tr], clf.predict_proba(sc.transform(X[tr]))[:, 1])

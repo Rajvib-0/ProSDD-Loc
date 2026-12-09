@@ -1,5 +1,5 @@
-import json
 import io
+import json
 from typing import Dict, Iterator, Optional
 
 import librosa
@@ -11,10 +11,16 @@ from datasets import Audio, load_dataset
 
 def _parse_label(raw_lbl) -> int:
     """Normalize dataset labels to 0 = bonafide (real), 1 = spoof (fake)."""
+    if isinstance(raw_lbl, (bool, np.bool_)):
+        return int(raw_lbl)
     if isinstance(raw_lbl, (int, np.integer)):
         return int(raw_lbl)
     s = str(raw_lbl).strip().lower()
-    if any(k in s for k in ("bona", "real", "human", "genuine", "0")):
+    if s in ("0", "0.0"):
+        return 0
+    if s in ("1", "1.0"):
+        return 1
+    if any(k in s for k in ("bona", "real", "human", "genuine")):
         return 0
     return 1
 
@@ -48,6 +54,7 @@ def _decode_audio_item(audio_field, target_sr: int = 16000) -> Optional[np.ndarr
 
 
 def _parse_notes(item: dict) -> dict:
+    """The SpeechAntiSpoofingBenchmarks datasets store metadata as a JSON string in `notes`."""
     raw = item.get("notes")
     if isinstance(raw, dict):
         return raw
@@ -61,12 +68,12 @@ def _parse_notes(item: dict) -> dict:
 
 def _extract_meta(item: dict, idx: int) -> Dict[str, str]:
     n = _parse_notes(item)
-    return {
-        "utt_id":  str(n.get("utterance_id") or item.get("path") or f"idx_{idx:07d}"),
-        "speaker": str(n.get("speaker_id") or n.get("speaker") or "unknown"),
-        "emotion": str(n.get("emotion") or "unknown"),
-        "attack":  str(n.get("attack_id") or n.get("method") or "unknown"),
-    }
+    utt_id = n.get("utterance_id") or item.get("utt_id") or item.get("id") or item.get("path") or f"idx_{idx:07d}"
+    speaker = n.get("speaker_id") or n.get("speaker") or item.get("speaker_id") or item.get("speaker") or "unknown"
+    emotion = n.get("emotion") or item.get("emotion") or item.get("emo") or "unknown"
+    attack = (n.get("attack_id") or n.get("method") or item.get("attack") or item.get("system_id")
+              or item.get("system") or item.get("method") or "unknown")
+    return {"utt_id": str(utt_id), "emotion": str(emotion), "attack": str(attack), "speaker": str(speaker)}
 
 
 def iter_dataset_shard(

@@ -9,7 +9,7 @@ active_rms_ratio: 0.05      # Active speech threshold relative to utterance peak
 zero_pad_peak_eps: 1.0e-7   # Exact zero-padding detector threshold
 cov_reg: 1.0e-3             # SPD regularization for 6x6 Fisher-Rao covariance
 
-# Locked Localization Parameters (Verified in Diagnostic Exp)
+# Localization parameters (defaults; sweep splice_frames/win_frames with exp02 flags to show they are not tuned)
 win_prosdd_frames: 40       # 0.8s sliding window (no zero-padding)
 win_prosdd_stride: 10       # 0.2s stride
 faithfulness_block_frames: 30  # 0.6s matched contiguous block deletion
